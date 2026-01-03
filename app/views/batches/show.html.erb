@@ -1,0 +1,11 @@
+<h1>Batch: <%= @batch.name %></h1>
+<p>Course: <%= @batch.course.name %></p>
+
+<h3>Classmates</h3>
+<ul>
+  <% @enrollments.each do |enrollment| %>
+    <li><%= enrollment.user.name %></li>
+  <% end %>
+</ul>
+
+<%= link_to 'Back to Dashboard', dashboard_path %>

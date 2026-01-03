@@ -1,0 +1,88 @@
+<div class="dashboard-grid">
+  <div class="card">
+    <h1>Welcome, <%= current_user.name %>!</h1>
+    <p class="role-badge"><%= current_user.role.humanize %></p>
+  </div>
+
+  <% if current_user.school_admin? %>
+    <div class="card">
+      <% if @school %>
+        <h2>School: <%= @school.name %></h2>
+        <%= link_to 'Edit School Info', edit_school_path(@school), class: 'btn btn-secondary' %>
+        
+        <div class="dashboard-stats">
+          <div class="stat-item">
+            <span class="stat-value"><%= @courses.count %></span>
+            <span class="stat-label">Courses</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value"><%= @pending_enrollments.count %></span>
+            <span class="stat-label">Pending Enrollments</span>
+          </div>
+        </div>
+
+        <div class="actions-grid">
+          <%= link_to 'Manage Courses', courses_path, class: 'btn btn-primary' %>
+          <%= link_to 'Enrollment Requests', enrollments_path, class: 'btn btn-primary' %>
+        </div>
+      <% else %>
+        <div class="alert alert-warning">
+          <p>You are not currently associated with any school. Please contact a Super Admin to be assigned to a school.</p>
+        </div>
+      <% end %>
+    </div>
+
+  <% elsif current_user.student? %>
+    <div class="card">
+      <h3>School: <%= current_user.school&.name || 'Not Assigned' %></h3>
+      <% if current_user.school.nil? %>
+        <div class="alert alert-warning">
+          Please edit your profile to select a school.
+        </div>
+      <% end %>
+      
+      <h3>My Enrollments</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Batch</th>
+            <th>Course</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @enrollments.each do |enrollment| %>
+            <tr>
+              <td><%= enrollment.batch.name %></td>
+              <td><%= enrollment.batch.course.name %></td>
+              <td><span class="status-badge <%= enrollment.status %>"><%= enrollment.status.humanize %></span></td>
+              <td>
+                <% if enrollment.approved? %>
+                  <%= link_to 'View Classmates', batch_path(enrollment.batch), class: 'btn btn-small' %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Available Batches</h3>
+      <ul class="available-list">
+        <% @available_batches.each do |batch| %>
+          <% unless current_user.batches.include?(batch) %>
+            <li>
+              <div class="batch-info">
+                <strong><%= batch.course.name %></strong>
+                <span><%= batch.name %></span>
+              </div>
+              <%= button_to 'Request Enrollment', batch_enrollments_path(batch), method: :post, class: 'btn btn-primary btn-small' %>
+            </li>
+          <% end %>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

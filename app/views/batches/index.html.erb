@@ -1,0 +1,33 @@
+<div class="card">
+  <h1>Batches</h1>
+  <div class="actions-header">
+    <%= link_to 'New Batch', new_batch_path, class: 'btn btn-primary' %>
+    <%= link_to 'Back to Dashboard', dashboard_path, class: 'btn btn-secondary' %>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Course</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @batches.each do |batch| %>
+        <tr>
+          <td><%= batch.name %></td>
+          <td><%= batch.course.name %></td>
+          <td><%= batch.start_date %></td>
+          <td><%= batch.end_date %></td>
+          <td class="actions-cell">
+            <%= link_to 'Edit', edit_batch_path(batch), class: 'btn btn-small btn-secondary' %>
+            <%= button_to 'Delete', batch_path(batch), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-small btn-logout' %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
